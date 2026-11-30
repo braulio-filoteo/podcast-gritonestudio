@@ -17,12 +17,15 @@ def dur(u):
     p=[int(x) for x in u.split(':')]
     if len(p)==2:p=[0]+p
     h,m,sec=p;return 'PT'+(f'{h}H' if h else '')+(f'{m}M' if m else '')+f'{sec}S'
+import json as _j,os as _o
+SLUGS=_j.load(open(os.path.join(HERE,'slugs.json'))) if _o.path.exists(os.path.join(HERE,'slugs.json')) else {}
 for e in eps:
     n=e['n']; e['slug']=(n+'-'+slug(e['h'])) if n[0].isdigit() else slug(n)+'-'+slug(e['h']) if n!='trailer' else 'trailer'
     if n=='trailer': e['slug']='tráiler'.replace('á','a')
     e['title']=e['h']
     if n=='trailer': e['slug']='trailer'
     if n.startswith('bono'): e['slug']='bono-116-la-historia-del-album-panini'
+    if n in SLUGS: e['slug']=SLUGS[n]  # slug fijado: no cambia aunque cambie el titulo (h)
 FONTS='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@900&family=Inter:wght@400;500;700&family=Instrument+Serif:ital@1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">'
 CSS='''body{margin:0;background:#F2F2F0;font-family:Inter,system-ui,sans-serif;color:#111}a{color:#111}a:hover{color:#C23B00}
 .mono{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.5px;text-transform:uppercase}
