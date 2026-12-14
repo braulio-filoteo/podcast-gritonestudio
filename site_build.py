@@ -89,6 +89,15 @@ def resumen_html(e):
         li=''.join(f'<li style="border-bottom:1px solid #111;padding:12px 0">{esc(x)}</li>' for x in r['puntos'])
         h+=f'<section aria-label="Puntos clave" style="margin-top:48px"><h2 class="mono" style="{H}">Puntos clave</h2><ol style="margin:0;padding:0 0 0 22px;border-top:1px solid #111">{li}</ol></section>'
     return h
+def transcript_html(e):
+    f=os.path.join(HERE,'transcripciones',f'{e["n"]}.json')
+    if not os.path.exists(f): return ''
+    segs=json.load(open(f,encoding='utf-8'))['segmentos']
+    yt=e.get('yt')
+    paras=[segs[k:k+4] for k in range(0,len(segs),4)]
+    def stamp(t): return f'<a class="mono" href="{yt}&amp;t={secs(t)}s" rel="noopener" style="text-decoration:none;font-size:12px;color:#C23B00">{t}</a>' if yt else f'<span class="mono" style="font-size:12px;color:#C23B00">{t}</span>'
+    rows=''.join(f'<p style="margin:0 0 18px;font-size:17px;line-height:1.65">{stamp(g[0][0])} {" ".join(esc(x) for _,x in g)}</p>' for g in paras)
+    return f'<section id="transcripcion" aria-label="Transcripción del episodio" style="margin-top:48px"><h2 class="mono" style="font-weight:700;margin:0 0 12px">Transcripción</h2><p style="font-size:14px;color:#555;margin:0 0 20px">Transcripción automática de YouTube, sin editar: puede tener errores. Cada minuto abre el episodio en YouTube en ese momento.</p><div style="border-top:1px solid #111;padding-top:20px">{rows}</div></section>'
 # episode pages
 for i,e in enumerate(eps):
     n=e['n']; tag='Tráiler' if n=='trailer' else ('Bono' if n.startswith('bono') else f'Episodio {n.lstrip("0") if n[0].isdigit() and "-" not in n else n}')
@@ -105,7 +114,7 @@ for i,e in enumerate(eps):
 <h1 style="font-size:clamp(30px,5vw,44px);font-weight:700;line-height:1.12;letter-spacing:-1px;margin:28px 0 24px">{esc(e["h"])}</h1>
 <dl style="margin:0;border-top:1px solid #111"><div style="display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid #111"><dt class="mono" style="color:#555">Publicado</dt><dd style="margin:0"><time datetime="{iso(e["d"])}">{e["d"]}</time></dd></div><div style="display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid #111"><dt class="mono" style="color:#555">Duración</dt><dd style="margin:0">{e["u"]}</dd></div><div style="display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid #111"><dt class="mono" style="color:#555">Programa</dt><dd style="margin:0"><a href="/">GRITones con Braulio Filoteo</a>, historias de reinvención, resiliencia y momentos de cambio</dd></div></dl>
 <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:32px">{btns}</div>
-{resumen_html(e)}{chap_html(e)}<nav aria-label="Episodios cercanos" class="mono" style="display:flex;flex-direction:column;gap:12px;margin-top:56px;font-size:12px">{nav}</nav></div></article>'''
+{resumen_html(e)}{chap_html(e)}{transcript_html(e)}<nav aria-label="Episodios cercanos" class="mono" style="display:flex;flex-direction:column;gap:12px;margin-top:56px;font-size:12px">{nav}</nav></div></article>'''
     ld={"@context":"https://schema.org","@graph":[SERIES,{"@type":"PodcastEpisode","name":e["h"],"url":BASE+path,"datePublished":iso(e["d"]),"timeRequired":dur(e["u"]),"inLanguage":"es","partOfSeries":{"@id":BASE+"/#podcast"},"author":{"@type":"Person","name":"Braulio Filoteo"},"sameAs":[e[x] for x in ('sp','ap','yt') if e.get(x)],**({"description":e["r"]["intro"]} if e.get("r",{}).get("intro") else {}),**({"hasPart":[{"@type":"Clip","name":ti,"startOffset":secs(t),"url":f'{e["yt"]}&t={secs(t)}s'} for t,ti in e["ch"]]} if e.get("ch") and e.get("yt") else {})},
       {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"GRITones Podcast","item":BASE+"/"},{"@type":"ListItem","position":2,"name":e["h"],"item":BASE+path}]},
       *([{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in e["r"]["qa"]]}] if e.get("r",{}).get("qa") else [])]}
